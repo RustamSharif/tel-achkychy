@@ -46,17 +46,48 @@
             box-shadow: 0 4px 12px rgba(11, 93, 59, 0.15);
         }
 
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        .lang-switch {
+            display: inline-flex;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 14px;
+            padding: 2px;
+        }
+
+        .lang-opt {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-opt.active {
+            background: var(--gold);
+            color: var(--emerald-dark);
+        }
+
         .ornament-bar {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 2px;
+            gap: 8px;
             color: var(--gold);
         }
 
         .header h1 {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 700;
             letter-spacing: 0.8px;
             text-transform: uppercase;
@@ -66,7 +97,7 @@
             font-size: 11px;
             color: var(--gold-light);
             opacity: 0.9;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .stats-row {
@@ -212,6 +243,7 @@
             font-size: 14px;
             margin: auto;
             pointer-events: none;
+            text-align: center;
         }
 
         .word-bank {
@@ -307,29 +339,35 @@
             margin-top: auto;
         }
 
-        .prev-btn {
+        .prev-btn,
+        .action-btn {
+            flex: 1;
+            width: 50%;
             padding: 16px;
             border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: opacity 0.2s, background 0.2s;
+        }
+
+        .prev-btn {
             border: 1px solid #CBD5D0;
             background: var(--card-white);
             color: var(--text-dark);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
+        }
+
+        .prev-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .action-btn {
-            flex: 1;
-            padding: 16px;
-            border-radius: 14px;
             border: none;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
             background: var(--emerald);
             color: white;
             box-shadow: 0 4px 12px rgba(11, 93, 59, 0.25);
-            transition: background 0.2s;
         }
 
         .action-btn:disabled {
@@ -347,16 +385,23 @@
 <body>
 
     <div class="header">
-        <div class="ornament-bar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
-            </svg>
-            <h1>Тел ачкычы</h1>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
-            </svg>
+        <div class="top-bar">
+            <div style="width: 68px;"></div>
+            <div class="ornament-bar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
+                </svg>
+                <h1>Тел ачкычы</h1>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
+                </svg>
+            </div>
+            <div class="lang-switch" id="lang-switch">
+                <button class="lang-opt active" data-lang="ru">РУ</button>
+                <button class="lang-opt" data-lang="tt">ТАТ</button>
+            </div>
         </div>
-        <div class="subtitle">Ключ к живой татарской речи</div>
+        <div class="subtitle" id="subtitle-text">Ключ к живой татарской речи</div>
         <div class="stats-row">
             <span id="counter-text">Фраза 1 из 300</span>
             <span id="solved-text">Изучено: 0</span>
@@ -368,11 +413,11 @@
     </div>
 
     <div class="categories" id="category-tabs">
-        <button class="cat-btn active" data-cat="all">Все (300)</button>
-        <button class="cat-btn" data-cat="base">1. База и быт</button>
-        <button class="cat-btn" data-cat="slang">2. Живая речь и сленг</button>
-        <button class="cat-btn" data-cat="proverbs">3. Пословицы</button>
-        <button class="cat-btn" data-cat="literary">4. Литературный</button>
+        <button class="cat-btn active" data-cat="all" id="tab-all">Все (300)</button>
+        <button class="cat-btn" data-cat="base" id="tab-base">1. База и быт</button>
+        <button class="cat-btn" data-cat="slang" id="tab-slang">2. Живая речь и сленг</button>
+        <button class="cat-btn" data-cat="proverbs" id="tab-proverbs">3. Пословицы</button>
+        <button class="cat-btn" data-cat="literary" id="tab-literary">4. Литературный</button>
     </div>
 
     <div class="container">
@@ -402,7 +447,7 @@
         </div>
 
         <div class="nav-controls">
-            <button class="prev-btn" id="prev-btn" title="Назад">←</button>
+            <button class="prev-btn" id="prev-btn">Назад</button>
             <button class="action-btn" id="main-btn" disabled>Проверить</button>
         </div>
     </div>
@@ -421,7 +466,59 @@
             tg.expand();
         }
 
-        // Объединяем все части в единую базу и присваиваем сквозной ID
+        const i18n = {
+            ru: {
+                subtitle: 'Ключ к живой татарской речи',
+                counter: (cur, tot) => `Фраза ${cur} из ${tot}`,
+                solved: (cnt, tot) => `Изучено: ${cnt} / ${tot}`,
+                reset: 'Сброс',
+                resetConfirm: 'Сбросить весь прогресс и начать с первой фразы?',
+                tabs: {
+                    all: 'Все (300)',
+                    base: '1. База и быт',
+                    slang: '2. Живая речь и сленг',
+                    proverbs: '3. Пословицы',
+                    literary: '4. Литературный'
+                },
+                done: '✓ Пройдено',
+                placeholder: 'Нажимайте на слова ниже, чтобы собрать фразу',
+                prev: 'Назад',
+                check: 'Проверить',
+                next: 'Дальше',
+                restart: 'В начало',
+                correctTitle: 'Бик яхшы! (Правильно!)',
+                wrongTitle: 'Есть неточность. Правильный вариант:',
+                listen: '🔊 Слушать',
+                playing: '🔈 Звучит...',
+                noAudio: '🔊 Нет MP3'
+            },
+            tt: {
+                subtitle: 'Тере татар сөйләменә ачкыч',
+                counter: (cur, tot) => `${tot} җөмләдән ${cur}-нчесе`,
+                solved: (cnt, tot) => `Өйрәнелде: ${cnt} / ${tot}`,
+                reset: 'Яңадан',
+                resetConfirm: 'Бөтен нәтиҗәләрне бетереп, башыннан башларгамы?',
+                tabs: {
+                    all: 'Барысы (300)',
+                    base: '1. Көндәлек тормыш',
+                    slang: '2. Җанлы сөйләм',
+                    proverbs: '3. Мәкальләр',
+                    literary: '4. Әдәби тел'
+                },
+                done: '✓ Үтелде',
+                placeholder: 'Җөмлә төзү өчен астагы сүзләргә басыгыз',
+                prev: 'Артка',
+                check: 'Тикшерү',
+                next: 'Алга',
+                restart: 'Башына',
+                correctTitle: 'Бик яхшы! Дөрес!',
+                wrongTitle: 'Хата бар. Дөрес вариант:',
+                listen: '🔊 Тыңлау',
+                playing: '🔈 Яңгырый...',
+                noAudio: '🔊 Аудио юк'
+            }
+        };
+
         const rawDB = [
             ...(typeof phrasesPart1 !== 'undefined' ? phrasesPart1 : []),
             ...(typeof phrasesPart2 !== 'undefined' ? phrasesPart2 : []),
@@ -432,9 +529,9 @@
 
         const phrasesDB = rawDB.map((item, idx) => ({ ...item, uid: idx + 1 }));
 
-        // Работа с сохранением прогресса в localStorage
         const STORAGE_KEY = 'tel_achkychy_progress_v1';
         let savedState = {
+            uiLang: 'ru',
             category: 'all',
             indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
             solvedIds: []
@@ -458,6 +555,7 @@
             }
         }
 
+        let uiLang = savedState.uiLang || 'ru';
         let currentCategory = savedState.category || 'all';
         let activeList = currentCategory === 'all'
             ? [...phrasesDB]
@@ -467,8 +565,11 @@
 
         let selectedWords = [];
         let isChecked = false;
+        let isLastCorrect = false;
         let currentAudio = null;
 
+        const subtitleText = document.getElementById('subtitle-text');
+        const resetProgressBtn = document.getElementById('reset-progress-btn');
         const ruText = document.getElementById('ru-text');
         const levelLabel = document.getElementById('level-label');
         const doneBadge = document.getElementById('done-badge');
@@ -503,7 +604,32 @@
             }
         }
 
+        function applyLanguageUI() {
+            const t = i18n[uiLang];
+            subtitleText.textContent = t.subtitle;
+            resetProgressBtn.textContent = t.reset;
+            document.getElementById('tab-all').textContent = t.tabs.all;
+            document.getElementById('tab-base').textContent = t.tabs.base;
+            document.getElementById('tab-slang').textContent = t.tabs.slang;
+            document.getElementById('tab-proverbs').textContent = t.tabs.proverbs;
+            document.getElementById('tab-literary').textContent = t.tabs.literary;
+            doneBadge.textContent = t.done;
+            placeholder.textContent = t.placeholder;
+            prevBtn.textContent = t.prev;
+            playAudioBtn.innerHTML = t.listen;
+
+            if (!isChecked) {
+                mainBtn.textContent = t.check;
+            } else {
+                mainBtn.textContent = currentIndex < activeList.length - 1 ? t.next : t.restart;
+                feedbackTitle.textContent = isLastCorrect ? t.correctTitle : t.wrongTitle;
+            }
+
+            updateHeaderStats();
+        }
+
         function playPhraseAudio(phraseObj) {
+            const t = i18n[uiLang];
             haptic('light');
             if (currentAudio) {
                 currentAudio.pause();
@@ -511,20 +637,21 @@
             }
             if (phraseObj.audio) {
                 currentAudio = new Audio(phraseObj.audio);
-                playAudioBtn.innerHTML = '🔈 Звучит...';
+                playAudioBtn.innerHTML = t.playing;
                 currentAudio.play().catch(() => {
-                    playAudioBtn.innerHTML = '🔊 Нет MP3';
-                    setTimeout(() => { playAudioBtn.innerHTML = '🔊 Слушать'; }, 1200);
+                    playAudioBtn.innerHTML = t.noAudio;
+                    setTimeout(() => { playAudioBtn.innerHTML = i18n[uiLang].listen; }, 1200);
                 });
                 currentAudio.onended = () => {
-                    playAudioBtn.innerHTML = '🔊 Слушать';
+                    playAudioBtn.innerHTML = i18n[uiLang].listen;
                 };
             }
         }
 
         function updateHeaderStats() {
-            counterText.textContent = `Фраза ${currentIndex + 1} из ${activeList.length}`;
-            solvedText.textContent = `Изучено: ${savedState.solvedIds.length} / ${phrasesDB.length}`;
+            const t = i18n[uiLang];
+            counterText.textContent = t.counter(currentIndex + 1, activeList.length);
+            solvedText.textContent = t.solved(savedState.solvedIds.length, phrasesDB.length);
             progressBar.style.width = `${((currentIndex + 1) / activeList.length) * 100}%`;
         }
 
@@ -534,7 +661,9 @@
                 return;
             }
 
+            const t = i18n[uiLang];
             isChecked = false;
+            isLastCorrect = false;
             selectedWords = [];
             const item = activeList[currentIndex];
 
@@ -552,7 +681,7 @@
             placeholder.style.display = 'block';
 
             feedbackBox.style.display = 'none';
-            mainBtn.textContent = 'Проверить';
+            mainBtn.textContent = t.check;
             mainBtn.className = 'action-btn';
             mainBtn.disabled = true;
             prevBtn.disabled = currentIndex === 0;
@@ -603,6 +732,7 @@
         }
 
         mainBtn.addEventListener('click', () => {
+            const t = i18n[uiLang];
             const item = activeList[currentIndex];
 
             if (!isChecked) {
@@ -615,9 +745,10 @@
                 grammarNote.textContent = item.note;
 
                 if (userSentence === correctSentence) {
+                    isLastCorrect = true;
                     haptic('success');
                     answerZone.classList.add('correct');
-                    feedbackTitle.textContent = 'Бик яхшы! (Правильно!)';
+                    feedbackTitle.textContent = t.correctTitle;
                     feedbackTitle.style.color = 'var(--success-green)';
 
                     if (!savedState.solvedIds.includes(item.uid)) {
@@ -629,13 +760,14 @@
 
                     playPhraseAudio(item);
                 } else {
+                    isLastCorrect = false;
                     haptic('error');
                     answerZone.classList.add('wrong');
-                    feedbackTitle.textContent = 'Есть неточность. Правильный вариант:';
+                    feedbackTitle.textContent = t.wrongTitle;
                     feedbackTitle.style.color = 'var(--error-red)';
                 }
 
-                mainBtn.textContent = currentIndex < activeList.length - 1 ? 'Следующая фраза →' : 'В начало раздела ↻';
+                mainBtn.textContent = currentIndex < activeList.length - 1 ? t.next : t.restart;
                 mainBtn.classList.add('next-mode');
             } else {
                 if (currentIndex < activeList.length - 1) {
@@ -659,6 +791,20 @@
             playPhraseAudio(activeList[currentIndex]);
         });
 
+        document.getElementById('lang-switch').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('lang-opt')) return;
+            haptic('light');
+            uiLang = e.target.dataset.lang;
+            savedState.uiLang = uiLang;
+            saveProgress();
+
+            document.querySelectorAll('.lang-opt').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === uiLang);
+            });
+
+            applyLanguageUI();
+        });
+
         document.getElementById('category-tabs').addEventListener('click', (e) => {
             if (!e.target.classList.contains('cat-btn')) return;
 
@@ -676,9 +822,10 @@
             loadTask();
         });
 
-        document.getElementById('reset-progress-btn').addEventListener('click', () => {
-            if (confirm('Сбросить весь прогресс и начать с первой фразы?')) {
+        resetProgressBtn.addEventListener('click', () => {
+            if (confirm(i18n[uiLang].resetConfirm)) {
                 savedState = {
+                    uiLang: uiLang,
                     category: currentCategory,
                     indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
                     solvedIds: []
@@ -689,11 +836,15 @@
             }
         });
 
-        // Активация сохранённой вкладки при запуске
+        document.querySelectorAll('.lang-opt').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === uiLang);
+        });
+
         document.querySelectorAll('.cat-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.cat === currentCategory);
         });
 
+        applyLanguageUI();
         loadTask();
     </script>
 </body>
