@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тел ачкычы — Ключ к татарской речи</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --emerald: #0B5D3B;
+            --emerald-dark: #073E27;
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --bg-cream: #FAF7F0;
+            --card-white: #FFFFFF;
+            --text-dark: #1E2923;
+            --text-muted: #64746C;
+            --error-red: #C0392B;
+            --success-green: #1E8449;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 24px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+            color: white;
+            padding: 14px 16px 18px;
+            border-bottom: 3px solid var(--gold);
+            position: relative;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(11, 93, 59, 0.15);
+        }
+
+        .ornament-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2px;
+            color: var(--gold);
+        }
+
+        .header h1 {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: var(--gold-light);
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gold);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar { display: none; }
+
+        .cat-btn {
+            background: var(--card-white);
+            border: 1px solid #DCE3DF;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cat-btn.active {
+            background: var(--emerald);
+            color: white;
+            border-color: var(--emerald);
+        }
+
+        .container {
+            flex: 1;
+            padding: 6px 16px;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .task-card {
+            background: var(--card-white);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .card-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--emerald);
+            background: rgba(11, 93, 59, 0.08);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .done-badge {
+            font-size: 11px;
+            color: var(--success-green);
+            font-weight: 700;
+            display: none;
+        }
+
+        .russian-phrase {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-dark);
+        }
+
+        .answer-zone {
+            min-height: 104px;
+            background: #F2EFE9;
+            border: 2px dashed #C8C2B6;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 8px;
+            margin-bottom: 18px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .answer-zone.correct {
+            border-color: var(--success-green);
+            background: rgba(30, 132, 73, 0.06);
+        }
+
+        .answer-zone.wrong {
+            border-color: var(--error-red);
+            background: rgba(192, 57, 43, 0.06);
+        }
+
+        .placeholder-text {
+            color: #9A9488;
+            font-size: 14px;
+            margin: auto;
+            pointer-events: none;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            min-height: 85px;
+        }
+
+        .word-chip {
+            background: var(--card-white);
+            border: 1px solid #D5DDD8;
+            border-bottom: 3px solid #B8C4BD;
+            color: var(--text-dark);
+            padding: 9px 13px;
+            border-radius: 12px;
+            font-size: 15.5px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .word-chip:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        .word-chip.used {
+            opacity: 0.25;
+            pointer-events: none;
+            background: #E5E8E6;
+        }
+
+        .answer-zone .word-chip {
+            background: var(--emerald);
+            color: white;
+            border-color: var(--emerald-dark);
+            border-bottom-color: #04291A;
+        }
+
+        .feedback-box {
+            display: none;
+            background: var(--card-white);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .audio-btn {
+            background: var(--gold-light);
+            color: var(--emerald-dark);
+            border: 1px solid var(--gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .grammar-note {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .prev-btn {
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #CBD5D0;
+            background: var(--card-white);
+            color: var(--text-dark);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--emerald);
+            color: white;
+            box-shadow: 0 4px 12px rgba(11, 93, 59, 0.25);
+            transition: background 0.2s;
+        }
+
+        .action-btn:disabled {
+            background: #CBD5D0;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .action-btn.next-mode {
+            background: var(--gold);
+            color: var(--emerald-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="ornament-bar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
+            </svg>
+            <h1>Тел ачкычы</h1>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C9.5 5 8 8 8 11C8 13.5 9.8 15.5 12 16C14.2 15.5 16 13.5 16 11C16 8 14.5 5 12 2ZM6 9C4.5 10.5 4 12.5 4.5 14.5C5.2 17 7.5 18.5 10.5 18.5C9 16.5 7.5 13.5 6 9ZM18 9C16.5 13.5 15 16.5 13.5 18.5C16.5 18.5 18.8 17 19.5 14.5C20 12.5 19.5 10.5 18 9ZM11 18V22H13V18H11Z"/>
+            </svg>
+        </div>
+        <div class="subtitle">Ключ к живой татарской речи</div>
+        <div class="stats-row">
+            <span id="counter-text">Фраза 1 из 300</span>
+            <span id="solved-text">Изучено: 0</span>
+            <button class="reset-btn" id="reset-progress-btn">Сброс</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="categories" id="category-tabs">
+        <button class="cat-btn active" data-cat="all">Все (300)</button>
+        <button class="cat-btn" data-cat="base">1. База и быт</button>
+        <button class="cat-btn" data-cat="slang">2. Живая речь и сленг</button>
+        <button class="cat-btn" data-cat="proverbs">3. Пословицы</button>
+        <button class="cat-btn" data-cat="literary">4. Литературный</button>
+    </div>
+
+    <div class="container">
+        <div class="task-card">
+            <div class="card-top-row">
+                <span class="level-badge" id="level-label">Уровень 1 • База</span>
+                <span class="done-badge" id="done-badge">✓ Пройдено</span>
+            </div>
+            <div class="russian-phrase" id="ru-text">Загрузка базы фраз...</div>
+        </div>
+
+        <div class="answer-zone" id="answer-zone">
+            <span class="placeholder-text" id="placeholder">Нажимайте на слова ниже, чтобы собрать фразу</span>
+        </div>
+
+        <div class="word-bank" id="word-bank"></div>
+
+        <div class="feedback-box" id="feedback-box">
+            <div class="feedback-header">
+                <strong id="feedback-title" style="color: var(--success-green);">Бик яхшы! (Отлично!)</strong>
+                <button class="audio-btn" id="play-audio-btn">
+                    🔊 Слушать
+                </button>
+            </div>
+            <div id="tt-full-phrase" style="font-weight: 600; font-size: 15px; color: var(--text-dark);"></div>
+            <div class="grammar-note" id="grammar-note"></div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="prev-btn" id="prev-btn" title="Назад">←</button>
+            <button class="action-btn" id="main-btn" disabled>Проверить</button>
+        </div>
+    </div>
+
+    <!-- Подключение всех 5 частей базы (300 фраз) -->
+    <script src="phrases-part1.js"></script>
+    <script src="phrases-part2.js"></script>
+    <script src="phrases-part3.js"></script>
+    <script src="phrases-part4a.js"></script>
+    <script src="phrases-part4b.js"></script>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Объединяем все части в единую базу и присваиваем сквозной ID
+        const rawDB = [
+            ...(typeof phrasesPart1 !== 'undefined' ? phrasesPart1 : []),
+            ...(typeof phrasesPart2 !== 'undefined' ? phrasesPart2 : []),
+            ...(typeof phrasesPart3 !== 'undefined' ? phrasesPart3 : []),
+            ...(typeof phrasesPart4a !== 'undefined' ? phrasesPart4a : []),
+            ...(typeof phrasesPart4b !== 'undefined' ? phrasesPart4b : [])
+        ];
+
+        const phrasesDB = rawDB.map((item, idx) => ({ ...item, uid: idx + 1 }));
+
+        // Работа с сохранением прогресса в localStorage
+        const STORAGE_KEY = 'tel_achkychy_progress_v1';
+        let savedState = {
+            category: 'all',
+            indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
+            solvedIds: []
+        };
+
+        try {
+            const rawSaved = localStorage.getItem(STORAGE_KEY);
+            if (rawSaved) {
+                const parsed = JSON.parse(rawSaved);
+                savedState = { ...savedState, ...parsed };
+            }
+        } catch (e) {
+            console.warn('Не удалось прочитать localStorage', e);
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+            } catch (e) {
+                console.warn('Не удалось сохранить в localStorage', e);
+            }
+        }
+
+        let currentCategory = savedState.category || 'all';
+        let activeList = currentCategory === 'all'
+            ? [...phrasesDB]
+            : phrasesDB.filter(p => p.cat === currentCategory);
+        let currentIndex = savedState.indices[currentCategory] || 0;
+        if (currentIndex >= activeList.length) currentIndex = 0;
+
+        let selectedWords = [];
+        let isChecked = false;
+        let currentAudio = null;
+
+        const ruText = document.getElementById('ru-text');
+        const levelLabel = document.getElementById('level-label');
+        const doneBadge = document.getElementById('done-badge');
+        const answerZone = document.getElementById('answer-zone');
+        const placeholder = document.getElementById('placeholder');
+        const wordBank = document.getElementById('word-bank');
+        const mainBtn = document.getElementById('main-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const ttFullPhrase = document.getElementById('tt-full-phrase');
+        const grammarNote = document.getElementById('grammar-note');
+        const counterText = document.getElementById('counter-text');
+        const solvedText = document.getElementById('solved-text');
+        const progressBar = document.getElementById('progress-bar');
+        const playAudioBtn = document.getElementById('play-audio-btn');
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function haptic(type) {
+            if (tg?.HapticFeedback) {
+                if (type === 'light') tg.HapticFeedback.impactOccurred('light');
+                if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+                if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+            }
+        }
+
+        function playPhraseAudio(phraseObj) {
+            haptic('light');
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+            if (phraseObj.audio) {
+                currentAudio = new Audio(phraseObj.audio);
+                playAudioBtn.innerHTML = '🔈 Звучит...';
+                currentAudio.play().catch(() => {
+                    playAudioBtn.innerHTML = '🔊 Нет MP3';
+                    setTimeout(() => { playAudioBtn.innerHTML = '🔊 Слушать'; }, 1200);
+                });
+                currentAudio.onended = () => {
+                    playAudioBtn.innerHTML = '🔊 Слушать';
+                };
+            }
+        }
+
+        function updateHeaderStats() {
+            counterText.textContent = `Фраза ${currentIndex + 1} из ${activeList.length}`;
+            solvedText.textContent = `Изучено: ${savedState.solvedIds.length} / ${phrasesDB.length}`;
+            progressBar.style.width = `${((currentIndex + 1) / activeList.length) * 100}%`;
+        }
+
+        function loadTask() {
+            if (activeList.length === 0) {
+                ruText.textContent = 'Фразы не найдены. Проверьте подключение файлов phrases-part1..4b.js';
+                return;
+            }
+
+            isChecked = false;
+            selectedWords = [];
+            const item = activeList[currentIndex];
+
+            savedState.indices[currentCategory] = currentIndex;
+            saveProgress();
+            updateHeaderStats();
+
+            levelLabel.textContent = `#${item.uid} • ${item.level}`;
+            doneBadge.style.display = savedState.solvedIds.includes(item.uid) ? 'inline-block' : 'none';
+            ruText.textContent = item.ru;
+
+            answerZone.className = 'answer-zone';
+            answerZone.innerHTML = '';
+            answerZone.appendChild(placeholder);
+            placeholder.style.display = 'block';
+
+            feedbackBox.style.display = 'none';
+            mainBtn.textContent = 'Проверить';
+            mainBtn.className = 'action-btn';
+            mainBtn.disabled = true;
+            prevBtn.disabled = currentIndex === 0;
+
+            wordBank.innerHTML = '';
+            const shuffledWords = shuffle(item.words.map((word, idx) => ({ word, id: idx })));
+
+            shuffledWords.forEach(obj => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.textContent = obj.word;
+                chip.dataset.id = obj.id;
+
+                chip.addEventListener('click', () => {
+                    if (isChecked) return;
+                    selectWord(obj, chip);
+                });
+
+                wordBank.appendChild(chip);
+            });
+        }
+
+        function selectWord(wordObj, bankChip) {
+            haptic('light');
+            placeholder.style.display = 'none';
+            bankChip.classList.add('used');
+
+            const answerChip = document.createElement('div');
+            answerChip.className = 'word-chip';
+            answerChip.textContent = wordObj.word;
+
+            answerChip.addEventListener('click', () => {
+                if (isChecked) return;
+                haptic('light');
+                answerChip.remove();
+                bankChip.classList.remove('used');
+                selectedWords = selectedWords.filter(w => w.id !== wordObj.id);
+
+                if (selectedWords.length === 0) {
+                    placeholder.style.display = 'block';
+                    mainBtn.disabled = true;
+                }
+            });
+
+            answerZone.appendChild(answerChip);
+            selectedWords.push(wordObj);
+            mainBtn.disabled = false;
+        }
+
+        mainBtn.addEventListener('click', () => {
+            const item = activeList[currentIndex];
+
+            if (!isChecked) {
+                isChecked = true;
+                const userSentence = selectedWords.map(w => w.word).join(' ');
+                const correctSentence = item.words.join(' ');
+
+                feedbackBox.style.display = 'block';
+                ttFullPhrase.textContent = item.tt;
+                grammarNote.textContent = item.note;
+
+                if (userSentence === correctSentence) {
+                    haptic('success');
+                    answerZone.classList.add('correct');
+                    feedbackTitle.textContent = 'Бик яхшы! (Правильно!)';
+                    feedbackTitle.style.color = 'var(--success-green)';
+
+                    if (!savedState.solvedIds.includes(item.uid)) {
+                        savedState.solvedIds.push(item.uid);
+                        saveProgress();
+                        updateHeaderStats();
+                        doneBadge.style.display = 'inline-block';
+                    }
+
+                    playPhraseAudio(item);
+                } else {
+                    haptic('error');
+                    answerZone.classList.add('wrong');
+                    feedbackTitle.textContent = 'Есть неточность. Правильный вариант:';
+                    feedbackTitle.style.color = 'var(--error-red)';
+                }
+
+                mainBtn.textContent = currentIndex < activeList.length - 1 ? 'Следующая фраза →' : 'В начало раздела ↻';
+                mainBtn.classList.add('next-mode');
+            } else {
+                if (currentIndex < activeList.length - 1) {
+                    currentIndex++;
+                } else {
+                    currentIndex = 0;
+                }
+                loadTask();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                haptic('light');
+                currentIndex--;
+                loadTask();
+            }
+        });
+
+        playAudioBtn.addEventListener('click', () => {
+            playPhraseAudio(activeList[currentIndex]);
+        });
+
+        document.getElementById('category-tabs').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('cat-btn')) return;
+
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+
+            currentCategory = e.target.dataset.cat;
+            savedState.category = currentCategory;
+            activeList = currentCategory === 'all'
+                ? [...phrasesDB]
+                : phrasesDB.filter(p => p.cat === currentCategory);
+
+            currentIndex = savedState.indices[currentCategory] || 0;
+            if (currentIndex >= activeList.length) currentIndex = 0;
+            loadTask();
+        });
+
+        document.getElementById('reset-progress-btn').addEventListener('click', () => {
+            if (confirm('Сбросить весь прогресс и начать с первой фразы?')) {
+                savedState = {
+                    category: currentCategory,
+                    indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
+                    solvedIds: []
+                };
+                saveProgress();
+                currentIndex = 0;
+                loadTask();
+            }
+        });
+
+        // Активация сохранённой вкладки при запуске
+        document.querySelectorAll('.cat-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === currentCategory);
+        });
+
+        loadTask();
+    </script>
+</body>
+</html>
