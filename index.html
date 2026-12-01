@@ -365,6 +365,21 @@
             margin-top: 6px;
         }
 
+        .retry-inline-btn {
+            display: none;
+            margin-top: 10px;
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--error-red);
+            border: 1px solid rgba(192, 57, 43, 0.35);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+        }
+
         .nav-controls {
             display: flex;
             gap: 10px;
@@ -393,6 +408,12 @@
         .prev-btn:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .prev-btn.retry-mode {
+            border-color: var(--error-red);
+            color: var(--error-red);
+            background: #FFF8F7;
         }
 
         .action-btn {
@@ -482,6 +503,7 @@
             </div>
             <div id="tt-full-phrase" style="font-weight: 600; font-size: 15px; color: var(--text-dark);"></div>
             <div class="grammar-note" id="grammar-note"></div>
+            <button class="retry-inline-btn" id="retry-inline-btn">↻ Собрать фразу заново</button>
         </div>
 
         <div class="nav-controls">
@@ -521,6 +543,9 @@
                 done: '✓ Пройдено',
                 placeholder: 'Нажимайте на слова ниже, чтобы собрать фразу',
                 prev: 'Назад',
+                clear: 'Очистить',
+                retry: 'Заново',
+                retryFull: '↻ Собрать фразу заново',
                 check: 'Проверить',
                 next: 'Дальше',
                 restart: 'В начало',
@@ -546,6 +571,9 @@
                 done: '✓ Үтелде',
                 placeholder: 'Җөмлә төзү өчен астагы сүзләргә басыгыз',
                 prev: 'Артка',
+                clear: 'Чистарту',
+                retry: 'Яңадан',
+                retryFull: '↻ Җөмләне яңадан җыю',
                 check: 'Тикшерү',
                 next: 'Алга',
                 restart: 'Башына',
@@ -622,6 +650,7 @@
         const feedbackTitle = document.getElementById('feedback-title');
         const ttFullPhrase = document.getElementById('tt-full-phrase');
         const grammarNote = document.getElementById('grammar-note');
+        const retryInlineBtn = document.getElementById('retry-inline-btn');
         const counterText = document.getElementById('counter-text');
         const solvedText = document.getElementById('solved-text');
         const progressBar = document.getElementById('progress-bar');
@@ -644,6 +673,22 @@
             }
         }
 
+        function updateLeftButton() {
+            const t = i18n[uiLang];
+            prevBtn.classList.remove('retry-mode');
+            if (isChecked && !isLastCorrect) {
+                prevBtn.textContent = t.retry;
+                prevBtn.disabled = false;
+                prevBtn.classList.add('retry-mode');
+            } else if (!isChecked && selectedWords.length > 0) {
+                prevBtn.textContent = t.clear;
+                prevBtn.disabled = false;
+            } else {
+                prevBtn.textContent = t.prev;
+                prevBtn.disabled = currentIndex === 0;
+            }
+        }
+
         function applyLanguageUI() {
             const t = i18n[uiLang];
             subtitleText.textContent = t.subtitle;
@@ -655,8 +700,10 @@
             document.getElementById('tab-literary').textContent = t.tabs.literary;
             doneBadge.textContent = t.done;
             placeholder.textContent = t.placeholder;
-            prevBtn.textContent = t.prev;
+            retryInlineBtn.textContent = t.retryFull;
             playAudioBtn.innerHTML = t.listen;
+
+            updateLeftButton();
 
             if (!isChecked) {
                 mainBtn.textContent = t.check;
@@ -728,10 +775,11 @@
             placeholder.style.display = 'block';
 
             feedbackBox.style.display = 'none';
+            retryInlineBtn.style.display = 'none';
             mainBtn.textContent = t.check;
             mainBtn.className = 'action-btn';
             mainBtn.disabled = true;
-            prevBtn.disabled = currentIndex === 0;
+            updateLeftButton();
 
             wordBank.innerHTML = '';
             const shuffledWords = shuffle(item.words.map((word, idx) => ({ word, id: idx })));
@@ -771,11 +819,13 @@
                     placeholder.style.display = 'block';
                     mainBtn.disabled = true;
                 }
+                updateLeftButton();
             });
 
             answerZone.appendChild(answerChip);
             selectedWords.push(wordObj);
             mainBtn.disabled = false;
+            updateLeftButton();
         }
 
         mainBtn.addEventListener('click', () => {
@@ -797,6 +847,7 @@
                     answerZone.classList.add('correct');
                     feedbackTitle.textContent = t.correctTitle;
                     feedbackTitle.style.color = 'var(--success-green)';
+                    retryInlineBtn.style.display = 'none';
 
                     if (!savedState.solvedIds.includes(item.uid)) {
                         savedState.solvedIds.push(item.uid);
@@ -812,10 +863,12 @@
                     answerZone.classList.add('wrong');
                     feedbackTitle.textContent = t.wrongTitle;
                     feedbackTitle.style.color = 'var(--error-red)';
+                    retryInlineBtn.style.display = 'block';
                 }
 
                 mainBtn.textContent = currentIndex < activeList.length - 1 ? t.next : t.restart;
                 mainBtn.classList.add('next-mode');
+                updateLeftButton();
             } else {
                 if (currentIndex < activeList.length - 1) {
                     currentIndex++;
@@ -827,11 +880,26 @@
         });
 
         prevBtn.addEventListener('click', () => {
+            if (isChecked && !isLastCorrect) {
+                haptic('light');
+                loadTask();
+                return;
+            }
+            if (!isChecked && selectedWords.length > 0) {
+                haptic('light');
+                loadTask();
+                return;
+            }
             if (currentIndex > 0) {
                 haptic('light');
                 currentIndex--;
                 loadTask();
             }
+        });
+
+        retryInlineBtn.addEventListener('click', () => {
+            haptic('light');
+            loadTask();
         });
 
         playAudioBtn.addEventListener('click', () => {
