@@ -105,8 +105,22 @@
             justify-content: space-between;
             align-items: center;
             font-size: 12px;
-            opacity: 0.9;
+            opacity: 0.95;
             margin-bottom: 6px;
+        }
+
+        .counter-pill {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .reset-btn {
@@ -114,7 +128,7 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
             color: white;
             font-size: 11px;
-            padding: 2px 8px;
+            padding: 3px 8px;
             border-radius: 10px;
             cursor: pointer;
         }
@@ -174,7 +188,7 @@
         .task-card {
             background: var(--card-white);
             border-radius: 16px;
-            padding: 18px 20px;
+            padding: 16px 18px 18px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.04);
             border: 1px solid rgba(212, 175, 55, 0.3);
             margin-bottom: 14px;
@@ -186,13 +200,14 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
+            gap: 8px;
         }
 
         .level-badge {
             display: inline-block;
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             color: var(--emerald);
             background: rgba(11, 93, 59, 0.08);
             padding: 4px 8px;
@@ -200,11 +215,47 @@
             font-weight: 700;
         }
 
+        .card-right-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .done-badge {
             font-size: 11px;
             color: var(--success-green);
             font-weight: 700;
             display: none;
+        }
+
+        .flip-arrows {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .flip-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid #DCE3DF;
+            background: #FAF7F0;
+            color: var(--emerald-dark);
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .flip-btn:active {
+            background: #EAE4D7;
+        }
+
+        .flip-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         .russian-phrase {
@@ -433,6 +484,125 @@
             background: var(--gold);
             color: var(--emerald-dark);
         }
+
+        /* Модальное окно быстрого выбора карточки */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 62, 39, 0.6);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: var(--bg-cream);
+            width: 100%;
+            max-width: 500px;
+            max-height: 78vh;
+            border-radius: 22px 22px 0 0;
+            border-top: 3px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.22s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E2DDD2;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+        }
+
+        .modal-close {
+            background: #EAE4D7;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .slider-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-white);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #DCE3DF;
+            margin-bottom: 12px;
+        }
+
+        .slider-box input[type="range"] {
+            flex: 1;
+            accent-color: var(--emerald);
+        }
+
+        .slider-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--emerald);
+            min-width: 44px;
+            text-align: right;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            overflow-y: auto;
+            padding-bottom: 12px;
+        }
+
+        .grid-item {
+            background: var(--card-white);
+            border: 1px solid #D5DDD8;
+            border-radius: 10px;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .grid-item.solved {
+            background: rgba(30, 132, 73, 0.12);
+            border-color: var(--success-green);
+            color: var(--success-green);
+        }
+
+        .grid-item.current {
+            background: var(--emerald);
+            border-color: var(--gold);
+            border-width: 2px;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -456,7 +626,9 @@
         </div>
         <div class="subtitle" id="subtitle-text">Ключ к живой татарской речи</div>
         <div class="stats-row">
-            <span id="counter-text">Фраза 1 из 300</span>
+            <button class="counter-pill" id="open-picker-btn" title="Выбрать номер карточки">
+                <span id="counter-text">Фраза 1 из 300</span> ▾
+            </button>
             <span id="solved-text">Изучено: 0</span>
             <button class="reset-btn" id="reset-progress-btn">Сброс</button>
         </div>
@@ -474,10 +646,16 @@
     </div>
 
     <div class="container">
-        <div class="task-card">
+        <div class="task-card" id="task-card">
             <div class="card-top-row">
                 <span class="level-badge" id="level-label">Уровень 1 • База</span>
-                <span class="done-badge" id="done-badge">✓ Пройдено</span>
+                <div class="card-right-tools">
+                    <span class="done-badge" id="done-badge">✓ Пройдено</span>
+                    <div class="flip-arrows">
+                        <button class="flip-btn" id="flip-prev-btn" title="Предыдущая карточка">‹</button>
+                        <button class="flip-btn" id="flip-next-btn" title="Пропустить и листать дальше">›</button>
+                    </div>
+                </div>
             </div>
             <div class="russian-phrase" id="ru-text">Загрузка базы фраз...</div>
         </div>
@@ -512,6 +690,21 @@
         </div>
     </div>
 
+    <!-- Модальное окно выбора карточки -->
+    <div class="modal-overlay" id="picker-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title">Выберите карточку</span>
+                <button class="modal-close" id="close-picker-btn">✕</button>
+            </div>
+            <div class="slider-box">
+                <input type="range" id="card-slider" min="1" max="300" value="1">
+                <span class="slider-val" id="slider-val">#1</span>
+            </div>
+            <div class="cards-grid" id="cards-grid"></div>
+        </div>
+    </div>
+
     <!-- Подключение всех 5 частей базы (300 фраз) -->
     <script src="phrases-part1.js"></script>
     <script src="phrases-part2.js"></script>
@@ -533,6 +726,7 @@
                 solved: (cnt, tot) => `Изучено: ${cnt} / ${tot}`,
                 reset: 'Сброс',
                 resetConfirm: 'Сбросить весь прогресс и начать с первой фразы?',
+                modalTitle: 'Перейти к карточке',
                 tabs: {
                     all: 'Все (300)',
                     base: '1. База и быт',
@@ -561,6 +755,7 @@
                 solved: (cnt, tot) => `Өйрәнелде: ${cnt} / ${tot}`,
                 reset: 'Яңадан',
                 resetConfirm: 'Бөтен нәтиҗәләрне бетереп, башыннан башларгамы?',
+                modalTitle: 'Карточканы сайлагыз',
                 tabs: {
                     all: 'Барысы (300)',
                     base: '1. Көндәлек тормыш',
@@ -646,6 +841,8 @@
         const wordBank = document.getElementById('word-bank');
         const mainBtn = document.getElementById('main-btn');
         const prevBtn = document.getElementById('prev-btn');
+        const flipPrevBtn = document.getElementById('flip-prev-btn');
+        const flipNextBtn = document.getElementById('flip-next-btn');
         const feedbackBox = document.getElementById('feedback-box');
         const feedbackTitle = document.getElementById('feedback-title');
         const ttFullPhrase = document.getElementById('tt-full-phrase');
@@ -655,6 +852,13 @@
         const solvedText = document.getElementById('solved-text');
         const progressBar = document.getElementById('progress-bar');
         const playAudioBtn = document.getElementById('play-audio-btn');
+
+        // Модальные элементы
+        const pickerModal = document.getElementById('picker-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const cardSlider = document.getElementById('card-slider');
+        const sliderVal = document.getElementById('slider-val');
+        const cardsGrid = document.getElementById('cards-grid');
 
         function shuffle(array) {
             const arr = [...array];
@@ -693,6 +897,7 @@
             const t = i18n[uiLang];
             subtitleText.textContent = t.subtitle;
             resetProgressBtn.textContent = t.reset;
+            modalTitle.textContent = t.modalTitle;
             document.getElementById('tab-all').textContent = t.tabs.all;
             document.getElementById('tab-base').textContent = t.tabs.base;
             document.getElementById('tab-slang').textContent = t.tabs.slang;
@@ -769,6 +974,9 @@
             doneBadge.style.display = savedState.solvedIds.includes(item.uid) ? 'inline-block' : 'none';
             ruText.textContent = item.ru;
 
+            flipPrevBtn.disabled = currentIndex === 0;
+            flipNextBtn.disabled = currentIndex >= activeList.length - 1;
+
             answerZone.className = 'answer-zone';
             answerZone.innerHTML = '';
             answerZone.appendChild(placeholder);
@@ -827,6 +1035,101 @@
             mainBtn.disabled = false;
             updateLeftButton();
         }
+
+        // Открытие и заполнение окна быстрого выбора карточки
+        function openCardPicker() {
+            haptic('light');
+            cardSlider.min = 1;
+            cardSlider.max = activeList.length;
+            cardSlider.value = currentIndex + 1;
+            const curItem = activeList[currentIndex];
+            sliderVal.textContent = `#${curItem.uid}`;
+
+            cardsGrid.innerHTML = '';
+            activeList.forEach((item, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'grid-item';
+                if (savedState.solvedIds.includes(item.uid)) cell.classList.add('solved');
+                if (idx === currentIndex) cell.classList.add('current');
+                cell.textContent = `#${item.uid}`;
+
+                cell.addEventListener('click', () => {
+                    haptic('light');
+                    currentIndex = idx;
+                    pickerModal.classList.remove('open');
+                    loadTask();
+                });
+
+                cardsGrid.appendChild(cell);
+            });
+
+            pickerModal.classList.add('open');
+
+            // Прокрутка сетки к текущей карточке
+            setTimeout(() => {
+                const activeCell = cardsGrid.querySelector('.grid-item.current');
+                if (activeCell) activeCell.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }, 50);
+        }
+
+        cardSlider.addEventListener('input', (e) => {
+            const idx = parseInt(e.target.value, 10) - 1;
+            if (activeList[idx]) {
+                sliderVal.textContent = `#${activeList[idx].uid}`;
+                currentIndex = idx;
+                loadTask();
+                cardsGrid.querySelectorAll('.grid-item').forEach((el, i) => {
+                    el.classList.toggle('current', i === idx);
+                });
+            }
+        });
+
+        document.getElementById('open-picker-btn').addEventListener('click', openCardPicker);
+        document.getElementById('close-picker-btn').addEventListener('click', () => {
+            pickerModal.classList.remove('open');
+        });
+        pickerModal.addEventListener('click', (e) => {
+            if (e.target === pickerModal) pickerModal.classList.remove('open');
+        });
+
+        // Быстрое пролистывание стрелками ‹ › на самой карточке
+        flipPrevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                haptic('light');
+                currentIndex--;
+                loadTask();
+            }
+        });
+
+        flipNextBtn.addEventListener('click', () => {
+            if (currentIndex < activeList.length - 1) {
+                haptic('light');
+                currentIndex++;
+                loadTask();
+            }
+        });
+
+        // Свайп влево/вправо по карточке задания для пролистывания
+        let touchStartX = 0;
+        const taskCardEl = document.getElementById('task-card');
+        taskCardEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        taskCardEl.addEventListener('touchend', (e) => {
+            const diffX = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diffX) > 55) {
+                if (diffX < 0 && currentIndex < activeList.length - 1) {
+                    haptic('light');
+                    currentIndex++;
+                    loadTask();
+                } else if (diffX > 0 && currentIndex > 0) {
+                    haptic('light');
+                    currentIndex--;
+                    loadTask();
+                }
+            }
+        }, { passive: true });
 
         mainBtn.addEventListener('click', () => {
             const t = i18n[uiLang];
