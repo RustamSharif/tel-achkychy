@@ -669,8 +669,9 @@
         }
 
         function getAudioPath(phraseObj) {
-            const paddedId = String(phraseObj.uid).padStart(3, '0');
-            return `audio/${currentSpeaker}/${paddedId}.wav`;
+            const match = phraseObj.audio && phraseObj.audio.match(/(\d+)/);
+            const fileNum = match ? match[1].padStart(3, '0') : String(phraseObj.uid).padStart(3, '0');
+            return `audio/${currentSpeaker}/${fileNum}.wav`;
         }
 
         function playPhraseAudio(phraseObj) {
@@ -715,7 +716,9 @@
             saveProgress();
             updateHeaderStats();
 
-            levelLabel.textContent = `#${item.uid} • ${item.level}`;
+            const match = item.audio && item.audio.match(/(\d+)/);
+            const displayNum = match ? parseInt(match[1], 10) : item.uid;
+            levelLabel.textContent = `#${displayNum} • ${item.level}`;
             doneBadge.style.display = savedState.solvedIds.includes(item.uid) ? 'inline-block' : 'none';
             ruText.textContent = item.ru;
 
