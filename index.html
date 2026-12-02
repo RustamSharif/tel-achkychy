@@ -218,7 +218,7 @@
         .card-right-tools {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .done-badge {
@@ -230,32 +230,42 @@
 
         .flip-arrows {
             display: inline-flex;
-            gap: 4px;
+            align-items: center;
+            gap: 6px;
         }
 
         .flip-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 1px solid #DCE3DF;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid #D5DDD8;
             background: #FAF7F0;
-            color: var(--emerald-dark);
-            font-size: 15px;
-            font-weight: 700;
-            display: flex;
+            color: var(--emerald);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            padding: 0;
+            line-height: 0;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .flip-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+            fill: currentColor;
         }
 
         .flip-btn:active {
             background: #EAE4D7;
+            transform: scale(0.95);
         }
 
         .flip-btn:disabled {
             opacity: 0.35;
             cursor: not-allowed;
+            transform: none;
         }
 
         .russian-phrase {
@@ -603,8 +613,12 @@
                 <div class="card-right-tools">
                     <span class="done-badge" id="done-badge">✓ Пройдено</span>
                     <div class="flip-arrows">
-                        <button class="flip-btn" id="flip-prev-btn" title="Предыдущая карточка">‹</button>
-                        <button class="flip-btn" id="flip-next-btn" title="Пропустить и листать дальше">›</button>
+                        <button class="flip-btn" id="flip-prev-btn" title="Предыдущая карточка" aria-label="Назад">
+                            <svg viewBox="0 0 24 24"><path d="M16 5L6 12L16 19V5Z"/></svg>
+                        </button>
+                        <button class="flip-btn" id="flip-next-btn" title="Следующая карточка" aria-label="Вперёд">
+                            <svg viewBox="0 0 24 24"><path d="M8 5L18 12L8 19V5Z"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>
