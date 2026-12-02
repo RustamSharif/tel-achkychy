@@ -359,54 +359,6 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 8px;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .audio-controls {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .speaker-switch {
-            display: inline-flex;
-            background: #F2EFE9;
-            border: 1px solid #D5DDD8;
-            border-radius: 16px;
-            padding: 2px;
-        }
-
-        .speaker-opt {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .speaker-opt.active {
-            background: var(--emerald);
-            color: white;
-        }
-
-        .audio-btn {
-            background: var(--gold-light);
-            color: var(--emerald-dark);
-            border: 1px solid var(--gold);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12.5px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            white-space: nowrap;
         }
 
         .grammar-note {
@@ -485,7 +437,6 @@
             color: var(--emerald-dark);
         }
 
-        /* Модальное окно быстрого выбора карточки */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -669,15 +620,6 @@
         <div class="feedback-box" id="feedback-box">
             <div class="feedback-header">
                 <strong id="feedback-title" style="color: var(--success-green);">Бик яхшы! (Отлично!)</strong>
-                <div class="audio-controls">
-                    <div class="speaker-switch" id="speaker-switch">
-                        <button class="speaker-opt active" data-speaker="alsu">Алсу</button>
-                        <button class="speaker-opt" data-speaker="almaz">Алмаз</button>
-                    </div>
-                    <button class="audio-btn" id="play-audio-btn">
-                        🔊 Слушать
-                    </button>
-                </div>
             </div>
             <div id="tt-full-phrase" style="font-weight: 600; font-size: 15px; color: var(--text-dark);"></div>
             <div class="grammar-note" id="grammar-note"></div>
@@ -690,7 +632,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно выбора карточки -->
     <div class="modal-overlay" id="picker-modal">
         <div class="modal-sheet">
             <div class="modal-header">
@@ -705,7 +646,6 @@
         </div>
     </div>
 
-    <!-- Подключение всех 5 частей базы (300 фраз) -->
     <script src="phrases-part1.js"></script>
     <script src="phrases-part2.js"></script>
     <script src="phrases-part3.js"></script>
@@ -744,10 +684,7 @@
                 next: 'Дальше',
                 restart: 'В начало',
                 correctTitle: 'Бик яхшы! (Правильно!)',
-                wrongTitle: 'Есть неточность. Правильный вариант:',
-                listen: '🔊 Слушать',
-                playing: '🔈 Звучит...',
-                noAudio: '🔊 Нет аудио'
+                wrongTitle: 'Есть неточность. Правильный вариант:'
             },
             tt: {
                 subtitle: 'Тере татар сөйләменә ачкыч',
@@ -773,10 +710,7 @@
                 next: 'Алга',
                 restart: 'Башына',
                 correctTitle: 'Бик яхшы! Дөрес!',
-                wrongTitle: 'Хата бар. Дөрес вариант:',
-                listen: '🔊 Тыңлау',
-                playing: '🔈 Яңгырый...',
-                noAudio: '🔊 Аудио юк'
+                wrongTitle: 'Хата бар. Дөрес вариант:'
             }
         };
 
@@ -790,10 +724,9 @@
 
         const phrasesDB = rawDB.map((item, idx) => ({ ...item, uid: idx + 1 }));
 
-        const STORAGE_KEY = 'tel_achkychy_progress_v1';
+        const STORAGE_KEY = 'tel_achkychy_clean_v1';
         let savedState = {
             uiLang: 'ru',
-            speaker: 'alsu',
             category: 'all',
             indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
             solvedIds: []
@@ -806,19 +739,18 @@
                 savedState = { ...savedState, ...parsed };
             }
         } catch (e) {
-            console.warn('Не удалось прочитать localStorage', e);
+            console.warn('localStorage read error', e);
         }
 
         function saveProgress() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
             } catch (e) {
-                console.warn('Не удалось сохранить в localStorage', e);
+                console.warn('localStorage write error', e);
             }
         }
 
         let uiLang = savedState.uiLang || 'ru';
-        let currentSpeaker = savedState.speaker || 'alsu';
         let currentCategory = savedState.category || 'all';
         let activeList = currentCategory === 'all'
             ? [...phrasesDB]
@@ -829,7 +761,6 @@
         let selectedWords = [];
         let isChecked = false;
         let isLastCorrect = false;
-        let currentAudio = null;
 
         const subtitleText = document.getElementById('subtitle-text');
         const resetProgressBtn = document.getElementById('reset-progress-btn');
@@ -851,9 +782,7 @@
         const counterText = document.getElementById('counter-text');
         const solvedText = document.getElementById('solved-text');
         const progressBar = document.getElementById('progress-bar');
-        const playAudioBtn = document.getElementById('play-audio-btn');
 
-        // Модальные элементы
         const pickerModal = document.getElementById('picker-modal');
         const modalTitle = document.getElementById('modal-title');
         const cardSlider = document.getElementById('card-slider');
@@ -906,7 +835,6 @@
             doneBadge.textContent = t.done;
             placeholder.textContent = t.placeholder;
             retryInlineBtn.textContent = t.retryFull;
-            playAudioBtn.innerHTML = t.listen;
 
             updateLeftButton();
 
@@ -918,31 +846,6 @@
             }
 
             updateHeaderStats();
-        }
-
-        function getAudioPath(phraseObj) {
-            const match = phraseObj.audio && phraseObj.audio.match(/(\d+)/);
-            const fileNum = match ? match[1].padStart(3, '0') : String(phraseObj.uid).padStart(3, '0');
-            return `audio/${currentSpeaker}/${fileNum}.wav`;
-        }
-
-        function playPhraseAudio(phraseObj) {
-            const t = i18n[uiLang];
-            haptic('light');
-            if (currentAudio) {
-                currentAudio.pause();
-                currentAudio.currentTime = 0;
-            }
-            const audioSrc = getAudioPath(phraseObj);
-            currentAudio = new Audio(audioSrc);
-            playAudioBtn.innerHTML = t.playing;
-            currentAudio.play().catch(() => {
-                playAudioBtn.innerHTML = t.noAudio;
-                setTimeout(() => { playAudioBtn.innerHTML = i18n[uiLang].listen; }, 1200);
-            });
-            currentAudio.onended = () => {
-                playAudioBtn.innerHTML = i18n[uiLang].listen;
-            };
         }
 
         function updateHeaderStats() {
@@ -968,9 +871,7 @@
             saveProgress();
             updateHeaderStats();
 
-            const match = item.audio && item.audio.match(/(\d+)/);
-            const displayNum = match ? parseInt(match[1], 10) : item.uid;
-            levelLabel.textContent = `#${displayNum} • ${item.level}`;
+            levelLabel.textContent = `#${item.uid} • ${item.level}`;
             doneBadge.style.display = savedState.solvedIds.includes(item.uid) ? 'inline-block' : 'none';
             ruText.textContent = item.ru;
 
@@ -1036,7 +937,6 @@
             updateLeftButton();
         }
 
-        // Открытие и заполнение окна быстрого выбора карточки
         function openCardPicker() {
             haptic('light');
             cardSlider.min = 1;
@@ -1065,7 +965,6 @@
 
             pickerModal.classList.add('open');
 
-            // Прокрутка сетки к текущей карточке
             setTimeout(() => {
                 const activeCell = cardsGrid.querySelector('.grid-item.current');
                 if (activeCell) activeCell.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -1092,7 +991,6 @@
             if (e.target === pickerModal) pickerModal.classList.remove('open');
         });
 
-        // Быстрое пролистывание стрелками ‹ › на самой карточке
         flipPrevBtn.addEventListener('click', () => {
             if (currentIndex > 0) {
                 haptic('light');
@@ -1109,7 +1007,6 @@
             }
         });
 
-        // Свайп влево/вправо по карточке задания для пролистывания
         let touchStartX = 0;
         const taskCardEl = document.getElementById('task-card');
         taskCardEl.addEventListener('touchstart', (e) => {
@@ -1158,8 +1055,6 @@
                         updateHeaderStats();
                         doneBadge.style.display = 'inline-block';
                     }
-
-                    playPhraseAudio(item);
                 } else {
                     isLastCorrect = false;
                     haptic('error');
@@ -1205,24 +1100,6 @@
             loadTask();
         });
 
-        playAudioBtn.addEventListener('click', () => {
-            playPhraseAudio(activeList[currentIndex]);
-        });
-
-        document.getElementById('speaker-switch').addEventListener('click', (e) => {
-            if (!e.target.classList.contains('speaker-opt')) return;
-            haptic('light');
-            currentSpeaker = e.target.dataset.speaker;
-            savedState.speaker = currentSpeaker;
-            saveProgress();
-
-            document.querySelectorAll('.speaker-opt').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.speaker === currentSpeaker);
-            });
-
-            playPhraseAudio(activeList[currentIndex]);
-        });
-
         document.getElementById('lang-switch').addEventListener('click', (e) => {
             if (!e.target.classList.contains('lang-opt')) return;
             haptic('light');
@@ -1258,7 +1135,6 @@
             if (confirm(i18n[uiLang].resetConfirm)) {
                 savedState = {
                     uiLang: uiLang,
-                    speaker: currentSpeaker,
                     category: currentCategory,
                     indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
                     solvedIds: []
@@ -1271,10 +1147,6 @@
 
         document.querySelectorAll('.lang-opt').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.lang === uiLang);
-        });
-
-        document.querySelectorAll('.speaker-opt').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.speaker === currentSpeaker);
         });
 
         document.querySelectorAll('.cat-btn').forEach(b => {
