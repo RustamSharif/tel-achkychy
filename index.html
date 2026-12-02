@@ -153,6 +153,7 @@
             padding: 12px 16px;
             overflow-x: auto;
             scrollbar-width: none;
+            scroll-behavior: smooth;
         }
         .categories::-webkit-scrollbar { display: none; }
 
@@ -167,6 +168,7 @@
             white-space: nowrap;
             cursor: pointer;
             transition: all 0.2s;
+            flex-shrink: 0;
         }
 
         .cat-btn.active {
@@ -528,7 +530,7 @@
             font-size: 13px;
             font-weight: 700;
             color: var(--emerald);
-            min-width: 44px;
+            min-width: 48px;
             text-align: right;
         }
 
@@ -588,9 +590,9 @@
         <div class="subtitle" id="subtitle-text">Ключ к живой татарской речи</div>
         <div class="stats-row">
             <button class="counter-pill" id="open-picker-btn" title="Выбрать номер карточки">
-                <span id="counter-text">Фраза 1 из 300</span> ▾
+                <span id="counter-text">Фраза 1 из 750</span> ▾
             </button>
-            <span id="solved-text">Изучено: 0</span>
+            <span id="solved-text">Изучено: 0 / 750</span>
             <button class="reset-btn" id="reset-progress-btn">Сброс</button>
         </div>
         <div class="progress-container">
@@ -599,11 +601,20 @@
     </div>
 
     <div class="categories" id="category-tabs">
-        <button class="cat-btn active" data-cat="all" id="tab-all">Все (300)</button>
+        <button class="cat-btn active" data-cat="all" id="tab-all">Все (750)</button>
         <button class="cat-btn" data-cat="base" id="tab-base">1. База и быт</button>
         <button class="cat-btn" data-cat="slang" id="tab-slang">2. Живая речь и сленг</button>
         <button class="cat-btn" data-cat="proverbs" id="tab-proverbs">3. Пословицы</button>
         <button class="cat-btn" data-cat="literary" id="tab-literary">4. Литературный</button>
+        <button class="cat-btn" data-cat="village" id="tab-village">5. Сельская жизнь</button>
+        <button class="cat-btn" data-cat="islam" id="tab-islam">6. Исламские наставления</button>
+        <button class="cat-btn" data-cat="medicine" id="tab-medicine">7. Медицина</button>
+        <button class="cat-btn" data-cat="auto" id="tab-auto">8. Автомеханика</button>
+        <button class="cat-btn" data-cat="hunting" id="tab-hunting">9. Охота и лес</button>
+        <button class="cat-btn" data-cat="cuisine" id="tab-cuisine">10. Татарская кухня</button>
+        <button class="cat-btn" data-cat="wishes" id="tab-wishes">11. Добрые пожелания</button>
+        <button class="cat-btn" data-cat="fishing" id="tab-fishing">12. Рыбалка</button>
+        <button class="cat-btn" data-cat="construction" id="tab-construction">13. Строительство</button>
     </div>
 
     <div class="container">
@@ -653,18 +664,30 @@
                 <button class="modal-close" id="close-picker-btn">✕</button>
             </div>
             <div class="slider-box">
-                <input type="range" id="card-slider" min="1" max="300" value="1">
+                <input type="range" id="card-slider" min="1" max="750" value="1">
                 <span class="slider-val" id="slider-val">#1</span>
             </div>
             <div class="cards-grid" id="cards-grid"></div>
         </div>
     </div>
 
+    <!-- Базовые 300 фраз -->
     <script src="phrases-part1.js"></script>
     <script src="phrases-part2.js"></script>
     <script src="phrases-part3.js"></script>
     <script src="phrases-part4a.js"></script>
     <script src="phrases-part4b.js"></script>
+
+    <!-- Тематические блоки (450 фраз) -->
+    <script src="phrases-village.js"></script>
+    <script src="phrases-islam.js"></script>
+    <script src="phrases-medicine.js"></script>
+    <script src="phrases-auto.js"></script>
+    <script src="phrases-hunting.js"></script>
+    <script src="phrases-cuisine.js"></script>
+    <script src="phrases-wishes.js"></script>
+    <script src="phrases-fishing.js"></script>
+    <script src="phrases-construction.js"></script>
 
     <script>
         const tg = window.Telegram?.WebApp;
@@ -672,6 +695,26 @@
             tg.ready();
             tg.expand();
         }
+
+        const rawDB = [
+            ...(typeof phrasesPart1 !== 'undefined' ? phrasesPart1 : []),
+            ...(typeof phrasesPart2 !== 'undefined' ? phrasesPart2 : []),
+            ...(typeof phrasesPart3 !== 'undefined' ? phrasesPart3 : []),
+            ...(typeof phrasesPart4a !== 'undefined' ? phrasesPart4a : []),
+            ...(typeof phrasesPart4b !== 'undefined' ? phrasesPart4b : []),
+            ...(typeof phrasesVillage !== 'undefined' ? phrasesVillage : []),
+            ...(typeof phrasesIslam !== 'undefined' ? phrasesIslam : []),
+            ...(typeof phrasesMedicine !== 'undefined' ? phrasesMedicine : []),
+            ...(typeof phrasesAuto !== 'undefined' ? phrasesAuto : []),
+            ...(typeof phrasesHunting !== 'undefined' ? phrasesHunting : []),
+            ...(typeof phrasesCuisine !== 'undefined' ? phrasesCuisine : []),
+            ...(typeof phrasesWishes !== 'undefined' ? phrasesWishes : []),
+            ...(typeof phrasesFishing !== 'undefined' ? phrasesFishing : []),
+            ...(typeof phrasesConstruction !== 'undefined' ? phrasesConstruction : [])
+        ];
+
+        const phrasesDB = rawDB.map((item, idx) => ({ ...item, uid: idx + 1 }));
+        const totalCount = phrasesDB.length;
 
         const i18n = {
             ru: {
@@ -682,11 +725,20 @@
                 resetConfirm: 'Сбросить весь прогресс и начать с первой фразы?',
                 modalTitle: 'Перейти к карточке',
                 tabs: {
-                    all: 'Все (300)',
+                    all: `Все (${totalCount})`,
                     base: '1. База и быт',
                     slang: '2. Живая речь и сленг',
                     proverbs: '3. Пословицы',
-                    literary: '4. Литературный'
+                    literary: '4. Литературный',
+                    village: '5. Сельская жизнь',
+                    islam: '6. Исламские наставления',
+                    medicine: '7. Медицина',
+                    auto: '8. Автомеханика',
+                    hunting: '9. Охота и лес',
+                    cuisine: '10. Татарская кухня',
+                    wishes: '11. Добрые пожелания',
+                    fishing: '12. Рыбалка',
+                    construction: '13. Строительство'
                 },
                 done: '✓ Пройдено',
                 placeholder: 'Нажимайте на слова ниже, чтобы собрать фразу',
@@ -708,11 +760,20 @@
                 resetConfirm: 'Бөтен нәтиҗәләрне бетереп, башыннан башларгамы?',
                 modalTitle: 'Карточканы сайлагыз',
                 tabs: {
-                    all: 'Барысы (300)',
+                    all: `Барысы (${totalCount})`,
                     base: '1. Көндәлек тормыш',
                     slang: '2. Җанлы сөйләм',
                     proverbs: '3. Мәкальләр',
-                    literary: '4. Әдәби тел'
+                    literary: '4. Әдәби тел',
+                    village: '5. Авыл тормышы',
+                    islam: '6. Ислам нәсыйхәтләре',
+                    medicine: '7. Медицина',
+                    auto: '8. Автомеханика',
+                    hunting: '9. Аучылык һәм урман',
+                    cuisine: '10. Татар ашлары',
+                    wishes: '11. Изге теләкләр',
+                    fishing: '12. Балык тоту',
+                    construction: '13. Төзелеш'
                 },
                 done: '✓ Үтелде',
                 placeholder: 'Җөмлә төзү өчен астагы сүзләргә басыгыз',
@@ -728,29 +789,29 @@
             }
         };
 
-        const rawDB = [
-            ...(typeof phrasesPart1 !== 'undefined' ? phrasesPart1 : []),
-            ...(typeof phrasesPart2 !== 'undefined' ? phrasesPart2 : []),
-            ...(typeof phrasesPart3 !== 'undefined' ? phrasesPart3 : []),
-            ...(typeof phrasesPart4a !== 'undefined' ? phrasesPart4a : []),
-            ...(typeof phrasesPart4b !== 'undefined' ? phrasesPart4b : [])
-        ];
+        const defaultIndices = {
+            all: 0, base: 0, slang: 0, proverbs: 0, literary: 0,
+            village: 0, islam: 0, medicine: 0, auto: 0, hunting: 0,
+            cuisine: 0, wishes: 0, fishing: 0, construction: 0
+        };
 
-        const phrasesDB = rawDB.map((item, idx) => ({ ...item, uid: idx + 1 }));
-
-        const STORAGE_KEY = 'tel_achkychy_clean_v1';
+        const STORAGE_KEY = 'tel_achkychy_750_v1';
         let savedState = {
             uiLang: 'ru',
             category: 'all',
-            indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
+            indices: { ...defaultIndices },
             solvedIds: []
         };
 
         try {
-            const rawSaved = localStorage.getItem(STORAGE_KEY);
+            const rawSaved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tel_achkychy_clean_v1');
             if (rawSaved) {
                 const parsed = JSON.parse(rawSaved);
-                savedState = { ...savedState, ...parsed };
+                savedState = {
+                    ...savedState,
+                    ...parsed,
+                    indices: { ...defaultIndices, ...(parsed.indices || {}) }
+                };
             }
         } catch (e) {
             console.warn('localStorage read error', e);
@@ -841,11 +902,12 @@
             subtitleText.textContent = t.subtitle;
             resetProgressBtn.textContent = t.reset;
             modalTitle.textContent = t.modalTitle;
-            document.getElementById('tab-all').textContent = t.tabs.all;
-            document.getElementById('tab-base').textContent = t.tabs.base;
-            document.getElementById('tab-slang').textContent = t.tabs.slang;
-            document.getElementById('tab-proverbs').textContent = t.tabs.proverbs;
-            document.getElementById('tab-literary').textContent = t.tabs.literary;
+
+            Object.keys(t.tabs).forEach(catKey => {
+                const tabEl = document.getElementById(`tab-${catKey}`);
+                if (tabEl) tabEl.textContent = t.tabs[catKey];
+            });
+
             doneBadge.textContent = t.done;
             placeholder.textContent = t.placeholder;
             retryInlineBtn.textContent = t.retryFull;
@@ -871,7 +933,7 @@
 
         function loadTask() {
             if (activeList.length === 0) {
-                ruText.textContent = 'Фразы не найдены. Проверьте подключение файлов phrases-part1..4b.js';
+                ruText.textContent = 'Фразы не найдены. Проверьте подключение файлов базы в репозитории.';
                 return;
             }
 
@@ -1133,6 +1195,7 @@
 
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             e.target.classList.add('active');
+            e.target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
             currentCategory = e.target.dataset.cat;
             savedState.category = currentCategory;
@@ -1150,7 +1213,7 @@
                 savedState = {
                     uiLang: uiLang,
                     category: currentCategory,
-                    indices: { all: 0, base: 0, slang: 0, proverbs: 0, literary: 0 },
+                    indices: { ...defaultIndices },
                     solvedIds: []
                 };
                 saveProgress();
@@ -1169,6 +1232,11 @@
 
         applyLanguageUI();
         loadTask();
+
+        const activeTabEl = document.querySelector('.cat-btn.active');
+        if (activeTabEl) {
+            activeTabEl.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
     </script>
 </body>
 </html>
